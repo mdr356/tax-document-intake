@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tax document intake trial</title>
+<style>
+  :root {
+    --bg: #f5f7f9; --surface: #ffffff; --fg: #16212d; --muted: #556270; --line: #c9d2db;
+    --det: #0f6e63; --det-bg: #e2f1ee; --ai: #6a3cc0; --ai-bg: #efe9fb;
+    --review: #b4530a; --review-bg: #fdf0e1; --ok: #1d6f42; --ok-bg: #e3f3ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10161d; --surface: #1a232d; --fg: #e6ecf2; --muted: #9aa8b6; --line: #33414f;
+      --det: #5cc4b5; --det-bg: #11282a; --ai: #b9a0f3; --ai-bg: #251d3a;
+      --review: #f0a45a; --review-bg: #33230f; --ok: #6fcf97; --ok-bg: #12291c;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 32px 16px 64px;
+  }
+  main { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  h3 { font-size: 1rem; margin: 0; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.9rem; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  section > * + * { margin-top: 12px; }
+  .notice { border-left: 4px solid var(--review); background: var(--review-bg); padding: 10px 14px; border-radius: 4px; }
+  .notice.sim { border-color: var(--ai); background: var(--ai-bg); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input[type="text"], input[type="password"] {
+    font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--fg); min-width: 0; width: 220px;
+  }
+  button {
+    font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--det); background: var(--det); color: var(--surface);
+  }
+  button.secondary { background: transparent; color: var(--det); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--ai); outline-offset: 2px; }
+  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  ul.samples label { display: flex; gap: 10px; align-items: baseline; }
+  ul.samples a { color: var(--muted); font-size: 0.85rem; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 1080px; height: auto; color: var(--fg); }
+  .box { fill: var(--surface); stroke: var(--muted); stroke-width: 1.25; }
+  .core { fill: var(--det-bg); stroke: var(--det); stroke-width: 1.75; }
+  rect.box[width="128"] { stroke: var(--det); }
+  .ai-box { fill: var(--ai-bg); stroke: var(--ai); stroke-width: 1.75; }
+  .ai-flow { fill: none; stroke: var(--ai); stroke-width: 1.5; }
+  .head-ai { fill: var(--ai); }
+  .t-ai { fill: var(--ai); font-size: 13.5px; font-weight: 600; }
+  .lbl-ai { fill: var(--ai); font-size: 11.5px; font-style: italic; }
+  .cap-det { fill: var(--det); font: 500 11.5px ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }
+  .rail { fill: var(--review-bg); stroke: var(--review); stroke-width: 1.25; }
+  .flow { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .side { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-dasharray: 5 4; }
+  .drop { fill: none; stroke: var(--review); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .flag { fill: none; stroke: var(--review); stroke-width: 1.5; }
+  .head-review { fill: var(--review); }
+  .t { fill: var(--fg); font-size: 13.5px; font-weight: 600; }
+  .s { fill: var(--muted); font-size: 11.5px; }
+  .lbl { fill: var(--muted); font-size: 11.5px; font-style: italic; }
+  .lbl-review { fill: var(--review); font-size: 11.5px; font-style: italic; }
+  .rail-t { fill: var(--review); font: 500 12px ui-monospace, Menlo, monospace; }
+  .cnt { fill: var(--muted); font: 600 11px ui-monospace, Menlo, monospace; }
+  #r-box.sim, .ai-box.off { fill: var(--surface); stroke-dasharray: 6 4; }
+  .node { transition: opacity 0.25s; }
+  svg.live .node { opacity: 0.32; }
+  svg.live .node.is-on, svg.live .node.is-now { opacity: 1; }
+  .node.is-on .cnt { fill: var(--ok); }
+  .node.is-now > rect { stroke-width: 3.5; animation: pulse 0.9s ease-in-out infinite; }
+  @keyframes pulse { 50% { stroke-opacity: 0.3; } }
+  @media (prefers-reduced-motion: reduce) { .node { transition: none; } .node.is-now > rect { animation: none; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.85rem; color: var(--muted); }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid; margin-right: 6px; vertical-align: -1px; }
+  .doc { border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .doc > * + * { margin-top: 10px; }
+  .doc-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; justify-content: space-between; }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .stages { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .stages li { font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .stages li.on { border-color: var(--det); background: var(--det-bg); color: var(--det); font-weight: 600; }
+  .stages li.now { border-style: dashed; }
+  .badge { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .badge.accepted, .badge.received, .badge.complete { color: var(--ok); background: var(--ok-bg); }
+  .badge.needs_review, .badge.in_review, .badge.missing, .badge.waiting_on_client { color: var(--review); background: var(--review-bg); }
+  .badge.duplicate, .badge.working { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .why { color: var(--review); }
+  .ai { color: var(--ai); }
+  pre { margin: 0; white-space: pre-wrap; font: 0.9rem/1.5 ui-monospace, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+  details.shown { border: 1px solid var(--ai); border-radius: 6px; padding: 8px 12px; background: var(--ai-bg); }
+  details.shown > * + * { margin-top: 8px; }
+  details.shown summary { cursor: pointer; font-weight: 600; color: var(--ai); font-size: 0.9rem; }
+  .error { color: var(--review); font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tax document intake trial</h1>
+    <p class="muted">Upload a client's tax documents and watch the system identify each form, check the numbers, work out what is still missing, and draft the reminder a staff member would send.</p>
+  </header>
+
+  <p class="notice"><strong>Synthetic documents only.</strong> Please use the sample pack below, or other made-up documents. Do not upload real tax documents. Everything you upload is deleted within 24 hours, or immediately when you press "Delete my files now".</p>
+  <p class="notice sim" id="sim-note" hidden><strong>Local preview.</strong> The document reader is simulated on this machine: it knows the sample pack's contents and reads nothing else. The checks, reconciliation and reminder are the real code.</p>
+  <p class="notice" id="closed-note" hidden><strong>This trial has closed.</strong> Thank you for taking a look.</p>
+
+  <section aria-labelledby="h-design">
+    <h2 id="h-design">How it works</h2>
+    <div class="scroll">
+      <svg id="flow" viewBox="0 0 1440 490" role="img" aria-label="What this trial runs. PDFs you upload on this page are hashed and checked for duplicates, read by the document reader, then mapped, validated and reconciled against the sample client's checklist by deterministic rules. Reconcile produces the checklist status and the list of missing items. Claude writes the reminder email from that list alone, our rules check the draft, and it is shown on this page, never sent. Uploads need an access code and are limited in size and page count. Uploaded files are deleted after 24 hours, or at once with the delete button. Any failure or doubt in a stage is flagged for a person, with the reason shown; for a document the reader could not identify, Claude reads masked text and adds a suggestion for the reviewer. Every decision is written to an audit log. Each box lights up as your documents reach it.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="currentColor"/>
+          </marker>
+          <marker id="ah-review" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="head-review" d="M0 0L10 5L0 10z"/>
+          </marker>
+          <marker id="ah-ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="head-ai" d="M0 0L10 5L0 10z"/>
+          </marker>
+        </defs>
+
+        <rect class="core" x="200" y="90" width="908" height="290" rx="6"/>
+        <text class="cap-det" x="220" y="116">PIPELINE · GREEN = OUR RULES · PURPLE = BOUGHT MODELS, ALL ON AWS</text>
+
+        <g class="node" id="n-upload">
+          <rect class="box" x="14" y="170" width="136" height="70" rx="4"/>
+          <text class="t" x="82" y="199" text-anchor="middle">Your upload</text>
+          <text class="s" x="82" y="218" text-anchor="middle">access code, size limits</text>
+        </g>
+
+        <g class="node" id="n-delete">
+          <line class="side" x1="82" y1="240" x2="82" y2="300" marker-end="url(#ah)"/>
+          <rect class="box" x="14" y="300" width="136" height="56" rx="4"/>
+          <text class="t" x="82" y="324" text-anchor="middle">Delete files</text>
+          <text class="s" id="delete-s" x="82" y="342" text-anchor="middle">on command, or 24 h</text>
+        </g>
+
+        <g class="node" id="n-hash">
+          <line class="flow" x1="150" y1="205" x2="220" y2="205" marker-end="url(#ah)"/>
+          <text class="lbl" x="176" y="197" text-anchor="middle">PDFs</text>
+          <rect class="box" x="220" y="165" width="128" height="80" rx="4"/>
+          <text class="t" x="284" y="192" text-anchor="middle">Hash + dedupe</text>
+          <text class="s" x="284" y="211" text-anchor="middle">SHA-256 per file,</text>
+          <text class="s" x="284" y="227" text-anchor="middle">3-page limit</text>
+          <text class="cnt" id="c-hash" x="284" y="157" text-anchor="middle"></text>
+        </g>
+
+        <g class="node" id="n-read">
+          <line class="flow" x1="348" y1="205" x2="368" y2="205" marker-end="url(#ah)"/>
+          <rect class="ai-box" id="r-box" x="368" y="165" width="276" height="80" rx="4"/>
+          <text class="t-ai" id="r-t" x="506" y="192" text-anchor="middle">Amazon Textract · Analyze Lending</text>
+          <text class="s" id="r-s1" x="506" y="211" text-anchor="middle">staged in S3, classified and read with confidence</text>
+          <text class="s" id="r-s2" x="506" y="227" text-anchor="middle">scores; the staged copy is deleted after each read</text>
+          <text class="cnt" id="c-read" x="506" y="157" text-anchor="middle"></text>
+        </g>
+
+        <g class="node" id="n-map">
+          <line class="flow" x1="644" y1="205" x2="664" y2="205" marker-end="url(#ah)"/>
+          <rect class="box" x="664" y="165" width="128" height="80" rx="4"/>
+          <text class="t" x="728" y="192" text-anchor="middle">Map fields</text>
+          <text class="s" x="728" y="211" text-anchor="middle">reader's names to</text>
+          <text class="s" x="728" y="227" text-anchor="middle">our schema</text>
+          <text class="cnt" id="c-map" x="728" y="157" text-anchor="middle"></text>
+        </g>
+
+        <g class="node" id="n-val">
+          <line class="flow" x1="792" y1="205" x2="812" y2="205" marker-end="url(#ah)"/>
+          <rect class="box" x="812" y="165" width="128" height="80" rx="4"/>
+          <text class="t" x="876" y="192" text-anchor="middle">Validate</text>
+          <text class="s" x="876" y="211" text-anchor="middle">confidence, formats,</text>
+          <text class="s" x="876" y="227" text-anchor="middle">tax year, tie-outs</text>
+          <text class="cnt" id="c-val" x="876" y="157" text-anchor="middle"></text>
+        </g>
+
+        <g class="node" id="n-rec">
+          <line class="flow" x1="940" y1="205" x2="960" y2="205" marker-end="url(#ah)"/>
+          <rect class="box" x="960" y="165" width="128" height="80" rx="4"/>
+          <text class="t" x="1024" y="192" text-anchor="middle">Reconcile</text>
+          <text class="s" x="1024" y="211" text-anchor="middle">documents</text>
+          <text class="s" x="1024" y="227" text-anchor="middle">vs. checklist</text>
+          <text class="cnt" id="c-rec" x="1024" y="265" text-anchor="middle"></text>
+        </g>
+
+        <g class="node" id="n-checklist">
+          <rect class="box" x="954" y="16" width="140" height="46" rx="4"/>
+          <text class="t" x="1024" y="36" text-anchor="middle">Checklist</text>
+          <text class="s" x="1024" y="52" text-anchor="middle">sample client, 4 forms</text>
+          <line class="flow" x1="1024" y1="62" x2="1024" y2="165" marker-end="url(#ah)"/>
+          <text class="lbl" x="1032" y="82">expected forms</text>
+        </g>
+
+        <g class="node" id="d-hash"><line class="drop" x1="284" y1="245" x2="284" y2="325" marker-end="url(#ah-review)"/></g>
+        <g class="node" id="d-read"><line class="drop" x1="506" y1="245" x2="506" y2="325" marker-end="url(#ah-review)"/></g>
+        <g class="node" id="d-map"><line class="drop" x1="728" y1="245" x2="728" y2="325" marker-end="url(#ah-review)"/></g>
+        <g class="node" id="d-val"><line class="drop" x1="876" y1="245" x2="876" y2="325" marker-end="url(#ah-review)"/></g>
+        <g class="node" id="n-rail">
+          <rect class="rail" x="220" y="325" width="720" height="30" rx="4"/>
+          <text class="rail-t" x="580" y="344" text-anchor="middle">needs_review · any failure or doubt is flagged, never guessed</text>
+        </g>
+
+        <g class="node" id="n-ai-word">
+          <polyline class="flow" points="1150,205 1150,39 1230,39" marker-end="url(#ah)"/>
+          <text class="lbl" x="1222" y="31" text-anchor="end">missing items</text>
+          <rect class="ai-box" id="w-box" x="1230" y="14" width="180" height="50" rx="4"/>
+          <text class="t-ai" x="1320" y="35" text-anchor="middle">Claude · writes the email</text>
+          <text class="s" id="w-s" x="1320" y="52" text-anchor="middle">Bedrock · sees missing list only</text>
+        </g>
+
+        <g class="node" id="n-draft">
+          <line class="ai-flow" x1="1320" y1="64" x2="1320" y2="100" marker-end="url(#ah-ai)"/>
+          <text class="lbl-ai" x="1312" y="86" text-anchor="end">draft, checked by our rules</text>
+          <rect class="box" x="1230" y="100" width="180" height="60" rx="4"/>
+          <text class="t" x="1320" y="126" text-anchor="middle">Reminder draft</text>
+          <text class="s" id="draft-s" x="1320" y="145" text-anchor="middle">shown in step 4, never sent</text>
+        </g>
+
+        <g class="node" id="n-ai-triage">
+          <line class="ai-flow" x1="1050" y1="340" x2="1050" y2="408" marker-end="url(#ah-ai)"/>
+          <text class="lbl-ai" x="1058" y="399">masked text</text>
+          <rect class="ai-box" id="t-box" x="960" y="408" width="180" height="54" rx="4"/>
+          <text class="t-ai" x="1050" y="431" text-anchor="middle">Claude · triage</text>
+          <text class="s" id="t-s" x="1050" y="448" text-anchor="middle">Bedrock · advises, never decides</text>
+          <polyline class="ai-flow" points="1140,435 1320,435 1320,368" marker-end="url(#ah-ai)"/>
+          <text class="lbl-ai" x="1230" y="427" text-anchor="middle">suggestion for reviewer</text>
+        </g>
+
+        <g class="node" id="n-status">
+          <line class="flow" x1="1088" y1="205" x2="1230" y2="205" marker-end="url(#ah)"/>
+          <text class="lbl" x="1222" y="221" text-anchor="end">status rows</text>
+          <rect class="box" x="1230" y="178" width="180" height="55" rx="4"/>
+          <text class="t" x="1320" y="201" text-anchor="middle">Checklist status</text>
+          <text class="s" x="1320" y="219" text-anchor="middle">shown in step 4, no amounts</text>
+        </g>
+
+        <g class="node" id="n-flag">
+          <line class="flag" x1="940" y1="340" x2="1230" y2="340" marker-end="url(#ah-review)"/>
+          <text class="lbl-review" x="1222" y="332" text-anchor="end">flagged docs</text>
+          <rect class="rail" x="1230" y="312" width="180" height="56" rx="4"/>
+          <text class="t" x="1320" y="336" text-anchor="middle">For a person</text>
+          <text class="s" x="1320" y="354" text-anchor="middle">reason shown in step 3</text>
+        </g>
+
+        <g class="node" id="n-audit">
+          <line class="side" x1="654" y1="380" x2="654" y2="420" marker-end="url(#ah)"/>
+          <text class="lbl" x="664" y="404">every decision, written first</text>
+          <rect class="box" x="534" y="420" width="240" height="50" rx="4"/>
+          <text class="t" x="654" y="441" text-anchor="middle">Audit log</text>
+          <text class="s" id="audit-s" x="654" y="458" text-anchor="middle">hash-chained, one entry per decision</text>
+        </g>
+      </svg>
+    </div>
+    <p class="legend">
+      <span><span class="sw" style="border-color:var(--det);background:var(--det-bg)"></span>Rules we wrote: same input, same result</span>
+      <span><span class="sw" style="border-color:var(--ai);background:var(--ai-bg)"></span>AI models we buy: they read, draft and suggest; they never decide</span>
+      <span><span class="sw" style="border-color:var(--review);background:var(--review-bg)"></span>Flagged for a person</span>
+      <span><span class="sw" style="border-color:var(--muted);background:var(--surface)"></span>Inputs and results on this page</span>
+    </p>
+    <p class="muted small" id="flow-note" aria-live="polite">This is exactly what runs when you press "Upload and run". Each box lights up as your documents reach it, with a count of how many have passed. In a firm, the upload is a shared client folder and the two results go to the firm's tracker and email drafts.</p>
+  </section>
+
+  <section id="step-code" aria-labelledby="h-code">
+    <h2 id="h-code">1. Enter your access code</h2>
+    <form class="row" id="code-form">
+      <label for="code" class="muted">Access code</label>
+      <input type="password" id="code" autocomplete="off" required>
+      <button type="submit" id="code-btn">Start</button>
+      <span class="error" id="code-error" role="alert"></span>
+    </form>
+  </section>
+
+  <section id="step-docs" aria-labelledby="h-docs" hidden>
+    <h2 id="h-docs">2. Choose documents for the sample client</h2>
+    <p class="muted small">The sample client, Taylor Morgan, is expected to send four forms: a W-2, a 1099-INT, a 1099-DIV and a 1099-NEC. Untick one to see it reported as missing, or add a problem document to see it flagged.</p>
+    <ul class="samples" id="samples"></ul>
+    <div class="row">
+      <label for="own" class="muted small">Or add your own synthetic PDFs (5 MB each, 10 files in total):</label>
+      <input type="file" id="own" accept="application/pdf,.pdf" multiple>
+    </div>
+    <div class="row">
+      <button type="button" id="run-btn">Upload and run</button>
+      <span class="error" id="run-error" role="alert"></span>
+    </div>
+  </section>
+
+  <section id="step-status" aria-labelledby="h-status" hidden>
+    <h2 id="h-status">3. Live status</h2>
+    <p class="muted small" id="status-line" aria-live="polite"></p>
+    <div id="docs" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section id="step-result" aria-labelledby="h-result" hidden>
+    <h2 id="h-result">4. What the firm would see</h2>
+    <div class="row"><h3>Client status</h3><span class="badge" id="client-status"></span></div>
+    <table><thead><tr><th>Expected document</th><th>State</th></tr></thead><tbody id="items"></tbody></table>
+    <h3>Reminder</h3>
+    <p class="muted small" id="draft-note"></p>
+    <pre id="draft" hidden></pre>
+    <div id="draft-shown"></div>
+    <div class="row">
+      <button type="button" class="secondary" id="again-btn">Run again with different documents</button>
+      <button type="button" class="secondary" id="delete-btn">Delete my files now</button>
+      <span class="muted small" id="delete-note" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const API = (window.TAXDOC_API || "").replace(/\/$/, "");
+  const $ = (id) => document.getElementById(id);
+  const STAGES = [["uploaded", "Uploaded"], ["reading", "Read"], ["mapping", "Fields mapped"],
+                  ["checking", "Checks run"], ["reconciled", "Reconciled"]];
+  const REASONS = {
+    unknown_form: "Not a form this system reads. Sent to a person.",
+    multiple_forms: "More than one form in this file. Sent to a person to split.",
+    low_confidence: "The reader was not confident about at least one value.",
+    required_field_missing: "A required value could not be found.",
+    amount_unparseable: "An amount could not be read as a number.",
+    ein_invalid: "The payer's EIN is not in a valid format.",
+    tax_year_mismatch: "This document is for a different tax year.",
+    cross_check_failed: "The numbers do not tie out: Social Security or Medicare tax does not match the wages.",
+    extractor_unavailable: "The document reader could not be reached. It will be retried.",
+    duplicate_cross_client: "The same file appears under two clients.",
+    unreadable_pdf: "This file is not a readable PDF.",
+    too_many_pages: "This file has more pages than a tax form should. It was not sent to the reader.",
+    exception: "Something went wrong reading this document.",
+  };
+  const STATE_LABEL = { accepted: "Accepted", needs_review: "Needs review", duplicate: "Duplicate",
+    received: "Received", in_review: "In review", missing: "Missing",
+    complete: "Complete", waiting_on_client: "Waiting on client" };
+  let session = null, timer = null, aiOn = false;
+
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  // A fold-out showing, word for word, what was sent to the AI model.
+  const aiFoldout = (title, instructions, input) => {
+    const d = el("details", "shown");
+    d.append(el("summary", "", title));
+    d.append(el("p", "small muted", "Instructions we gave it:"), el("pre", "", instructions));
+    d.append(el("p", "small muted", "Everything else it was given:"), el("pre", "", input));
+    return d;
+  };
+  const pretty = (name) => name.replace(/_/g, " ").replace(/^box(\w+) /, "Box $1: ");
+
+  async function call(method, path, body) {
+    const res = await fetch(API + path, {
+      method, body: body ? JSON.stringify(body) : undefined,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    return data;
+  }
+
+  async function sendFile(name, blob) {
+    const target = await call("POST", "/api/upload-url", { session, name, size: blob.size });
+    let res;
+    if (target.fields) {
+      const form = new FormData();
+      Object.entries(target.fields).forEach(([k, v]) => form.append(k, v));
+      form.append("file", blob, target.name);
+      res = await fetch(target.url, { method: "POST", body: form });
+    } else {
+      const url = target.url.startsWith("http") ? target.url : API + target.url;
+      res = await fetch(url, { method: "PUT", body: blob, headers: { "Content-Type": "application/pdf" } });
+    }
+    if (!res.ok) throw new Error("Could not upload " + name + ".");
+  }
+
+  function renderDoc(doc, done) {
+    const box = el("div", "doc");
+    const head = el("div", "doc-head");
+    head.append(el("span", "name", doc.name));
+    const status = doc.status || "working";
+    head.append(el("span", "badge " + status, STATE_LABEL[status] || "Working"));
+    box.append(head);
+
+    const stages = el("ul", "stages");
+    const reached = doc.path || [];
+    STAGES.forEach(([key, label]) => {
+      const li = el("li", reached.includes(key) ? "on" : "", label);
+      if (!done && reached[reached.length - 1] === key) li.classList.add("now");
+      stages.append(li);
+    });
+    box.append(stages);
+
+    if (doc.form_type) box.append(el("p", "small", "Identified as Form " + doc.form_type));
+    (doc.reasons || []).forEach((code) => box.append(el("p", "small why", REASONS[code] || code)));
+    if (doc.suggestion) box.append(el("p", "small ai", "AI suggestion for the reviewer (unverified; it describes what the document itself says): " + doc.suggestion));
+    if (doc.ai_input && latest && latest.ai && latest.ai.instructions) {
+      box.append(aiFoldout("See exactly what Claude was shown of this document", latest.ai.instructions.triage, doc.ai_input));
+    }
+    if (doc.fields && doc.fields.length) {
+      const table = el("table");
+      const head2 = el("tr");
+      ["Field", "Value", "Reader confidence"].forEach((h) => head2.append(el("th", "", h)));
+      table.append(head2);
+      doc.fields.forEach((f) => {
+        const tr = el("tr");
+        tr.append(el("td", "", pretty(f.name)), el("td", "num", f.value),
+          el("td", "num", f.confidence ? Math.round(parseFloat(f.confidence) * 100) + "%" : ""));
+        table.append(tr);
+      });
+      box.append(table);
+    }
+    return box;
+  }
+
+  // --- the diagram: light each box as documents reach it -----------------------------
+  const VISIT = { hash: "uploaded", read: "reading", map: "mapping", val: "checking" };
+  const IN_PIPELINE = Object.values(VISIT);
+  const at = (d) => d.path[d.path.length - 1];
+  const mark = (id, on, now) => {
+    $(id).classList.toggle("is-on", !!on);
+    $(id).classList.toggle("is-now", !!now);
+  };
+  function resetFlow(uploading) {
+    $("flow").classList.add("live");
+    document.querySelectorAll("#flow .node").forEach((n) => n.classList.remove("is-on", "is-now"));
+    document.querySelectorAll("#flow .cnt").forEach((n) => { n.textContent = ""; });
+    $("audit-s").textContent = "hash-chained, one entry per decision";
+    $("delete-s").textContent = "on command, or 24 h";
+    $("delete-note").textContent = ""; $("delete-btn").disabled = false;
+    $("draft-s").textContent = "shown in step 4, never sent";
+    mark("n-upload", !uploading, uploading);
+  }
+  function paint(docs, status, done) {
+    const total = docs.length, live = !done && status.state === "running";
+    const busy = docs.some((d) => IN_PIPELINE.slice(1).includes(at(d)));
+    mark("n-upload", true, false);
+    Object.entries(VISIT).forEach(([node, key]) => {
+      const visited = docs.filter((d) => d.path.includes(key));
+      const here = visited.filter((d) => at(d) === key);
+      // Files are hashed up front, so ones waiting their turn have already passed that box.
+      const now = live && here.length > 0 && (node !== "hash" || !busy);
+      const passed = visited.length - (now ? here.length : 0);
+      mark("n-" + node, passed > 0, now);
+      $("c-" + node).textContent = total ? passed + " of " + total : "";
+    });
+    const out = total > 0 && docs.every((d) => !IN_PIPELINE.includes(at(d)));
+    const reconciled = docs.some((d) => at(d) === "reconciled");
+    mark("n-rec", reconciled, live && out && !reconciled);
+    mark("n-checklist", out, false);
+    $("c-rec").textContent = total ? (reconciled ? total : 0) + " of " + total : "";
+    const flagged = docs.filter((d) => d.path.includes("flagged"));
+    const from = (d) => !d.path.includes("reading") ? "hash" : !d.path.includes("mapping") ? "read"
+      : !d.path.includes("checking") ? "map" : "val";
+    Object.keys(VISIT).forEach((k) => mark("d-" + k, flagged.some((d) => from(d) === k), false));
+    mark("n-rail", flagged.length, false);
+    mark("n-flag", flagged.length, false);
+    mark("n-status", done && status.client, false);
+    mark("n-draft", done && status.draft, false);
+    const ai = (done && status.ai) || {};
+    mark("n-ai-word", ai.wording === "ai", false);
+    mark("n-ai-triage", ai.triage > 0, false);
+    mark("n-audit", done && status.audit, false);
+    if (done && !status.draft) $("draft-s").textContent = "not drafted in this run";
+    if (done && status.audit) {
+      $("audit-s").textContent = status.audit.entries + " entries, chain " +
+        (status.audit.chain_ok ? "verified" : "broken");
+    }
+  }
+
+  // The server reports stages faster than the eye can follow, so the page steps each
+  // document forward one stage at a time through what the server has already reported.
+  let latest = null, shown = {}, ticker = null;
+  function step() {
+    if (!latest) return;
+    const docs = latest.documents || [];
+    let behind = false;
+    docs.forEach((d) => {
+      if (!(d.name in shown)) shown[d.name] = 1;
+      else if (shown[d.name] < d.path.length) shown[d.name] += 1;
+      if (shown[d.name] < d.path.length) behind = true;
+    });
+    const over = latest.state === "done" || latest.state === "error";
+    render(latest, over && !behind);
+    if (over && !behind) { clearInterval(ticker); $("run-btn").disabled = false; }
+  }
+
+  function render(status, settled) {
+    const done = settled && status.state === "done";
+    const docs = (status.documents || []).map((d) => {
+      const path = d.path.slice(0, shown[d.name] || 1);
+      return path.length === d.path.length ? { ...d, path } : { name: d.name, path };
+    });
+    paint(docs, status, done);
+    $("docs").replaceChildren(...docs.map((d) => renderDoc(d, done)));
+    $("status-line").textContent =
+      status.state === "error" && settled ? "The run failed. Please try again." :
+      done ? "Finished. " + (status.simulated ? "Read by the simulated reader." : "Read by " + status.reader + ".") :
+      "Working through your documents…";
+    if (!done) return;
+    $("step-result").hidden = false;
+    const c = status.client;
+    $("client-status").className = "badge " + c.status;
+    $("client-status").textContent = STATE_LABEL[c.status] || c.status;
+    $("items").replaceChildren(...c.items.map((item) => {
+      const tr = el("tr");
+      const td = el("td");
+      td.append(el("span", "badge " + item.state, STATE_LABEL[item.state] || item.state));
+      tr.append(el("td", "", item.label), td);
+      return tr;
+    }));
+    if (status.draft) {
+      const by = (status.ai || {}).wording === "ai"
+        ? "Claude wrote this draft from the list of missing items alone. Our rules then checked that it names exactly those items, and filled in the client's name, which Claude never saw."
+        : aiOn ? "Claude's draft was unavailable or did not pass our check, so the firm's fixed template was used."
+        : "Written from the firm's fixed template, because Claude is not switched on here.";
+      $("draft-note").textContent = by + " A staff member reads and sends it. Nothing has been sent, and no mailbox is connected to this trial.";
+      $("draft").textContent = "To: " + status.draft.to + "\nSubject: " + status.draft.subject + "\n\n" + status.draft.body;
+      $("draft").hidden = false;
+      const ai = status.ai || {};
+      $("draft-shown").replaceChildren(...(ai.draft_input && ai.instructions
+        ? [aiFoldout("See exactly what Claude was given to write this", ai.instructions.draft, ai.draft_input)] : []));
+    } else {
+      $("draft").hidden = true;
+      $("draft-shown").replaceChildren();
+      $("draft-note").textContent = c.status === "needs_review"
+        ? "No reminder was drafted. A flagged document has to be looked at by a person first, so the client is not chased for something they may already have sent."
+        : "No reminder is needed: everything expected has arrived.";
+    }
+  }
+
+  async function poll() {
+    try {
+      latest = await call("GET", "/api/status?session=" + encodeURIComponent(session));
+      if (latest.state === "done" || latest.state === "error") clearInterval(timer);
+    } catch (err) { /* keep polling; a single failed read is not fatal */ }
+  }
+
+  $("code-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("code-error").textContent = "";
+    try {
+      session = (await call("POST", "/api/session", { code: $("code").value })).session;
+      $("step-code").hidden = true;
+      $("step-docs").hidden = false;
+    } catch (err) { $("code-error").textContent = err.message; }
+  });
+
+  $("run-btn").addEventListener("click", async () => {
+    $("run-error").textContent = "";
+    const picked = [...document.querySelectorAll("#samples input:checked")].map((i) => i.value);
+    const own = [...$("own").files];
+    if (!picked.length && !own.length) { $("run-error").textContent = "Choose at least one document."; return; }
+    $("run-btn").disabled = true;
+    $("step-status").hidden = false;
+    $("step-result").hidden = true;
+    $("docs").replaceChildren();
+    clearInterval(timer); clearInterval(ticker);
+    latest = null; shown = {};
+    resetFlow(true);
+    $("h-design").scrollIntoView({ behavior: "smooth", block: "start" });
+    try {
+      // A fresh session each run, so an earlier run's uploads are not processed again.
+      session = (await call("POST", "/api/session", { code: $("code").value })).session;
+      for (const name of picked) {
+        $("status-line").textContent = "Uploading " + name + "…";
+        const res = await fetch("samples/" + name);
+        if (!res.ok) throw new Error("Could not load sample " + name + ".");
+        await sendFile(name, await res.blob());
+      }
+      for (const file of own) {
+        $("status-line").textContent = "Uploading " + file.name + "…";
+        await sendFile(file.name, file);
+      }
+      await call("POST", "/api/run", { session });
+      resetFlow(false);
+      timer = setInterval(poll, 700);
+      ticker = setInterval(step, 450);
+      poll();
+    } catch (err) {
+      $("flow").classList.remove("live");
+      $("run-error").textContent = err.message;
+      $("run-btn").disabled = false;
+    }
+  });
+
+  $("delete-btn").addEventListener("click", async () => {
+    $("delete-btn").disabled = true;
+    try {
+      const res = await call("POST", "/api/delete", { session });
+      $("delete-note").textContent = "Deleted " + res.deleted + " files from the server. The results above are only in this browser tab now.";
+      $("delete-s").textContent = res.deleted + " files deleted";
+      $("n-delete").classList.add("is-on");
+    } catch (err) {
+      $("delete-note").textContent = "Could not delete: " + err.message;
+      $("delete-btn").disabled = false;
+    }
+  });
+
+  $("again-btn").addEventListener("click", () => {
+    $("step-docs").scrollIntoView({ behavior: "smooth" });
+  });
+
+  (async () => {
+    try {
+      const info = await call("GET", "/api/info");
+      $("sim-note").hidden = !info.simulated;
+      if (info.simulated) {
+        $("r-box").classList.add("sim");
+        $("r-t").textContent = "Simulated reader · local preview";
+        $("r-s1").textContent = "stands in for Amazon Textract here;";
+        $("r-s2").textContent = "knows the sample pack, reads nothing else";
+      }
+      aiOn = !!info.ai;
+      if (!aiOn) {
+        $("w-box").classList.add("off"); $("t-box").classList.add("off");
+        $("w-s").textContent = "off here: not switched on";
+        $("t-s").textContent = "off here: not switched on";
+      }
+      if (info.closed) {
+        $("closed-note").hidden = false;
+        $("step-code").hidden = true;
+        return;
+      }
+    } catch (err) { $("code-error").textContent = "The trial service is not reachable right now."; }
+    try {
+      const samples = await (await fetch("samples/index.json")).json();
+      const defaults = new Set(samples.slice(0, 3).map((s) => s.name));
+      $("samples").replaceChildren(...samples.map((s) => {
+        const li = el("li"), label = el("label"), box = el("input");
+        box.type = "checkbox"; box.value = s.name; box.id = "s-" + s.name; box.checked = defaults.has(s.name);
+        const link = el("a", "", "view");
+        link.href = "samples/" + s.name; link.target = "_blank"; link.rel = "noopener";
+        label.append(box, el("span", "", s.label), link);
+        li.append(label);
+        return li;
+      }));
+    } catch (err) { /* the sample list is optional; own uploads still work */ }
+  })();
+})();
+</script>
+</body>
+</html>

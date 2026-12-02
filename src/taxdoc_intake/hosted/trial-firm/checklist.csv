@@ -1,0 +1,5 @@
+client_id,form_type,payer_name,payer_ein,required
+S001,W-2,Northwind Logistics LLC,00-1234567,true
+S001,1099-INT,First Harbor Bank,00-5678901,true
+S001,1099-DIV,Summit Brokerage Services,00-7890123,true
+S001,1099-NEC,Orchard Media Co,00-9012345,true

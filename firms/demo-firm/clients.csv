@@ -1,0 +1,9 @@
+client_id,display_name,email,preparer_id,folder
+C001,Avery Stone,avery.stone@example.com,prep-01,C001_Stone_Avery
+C002,Jordan Reyes,jordan.reyes@example.com,prep-01,C002_Reyes_Jordan
+C003,Priya Nair,priya.nair@example.com,prep-01,C003_Nair_Priya
+C004,Marcus Bell,marcus.bell@example.com,prep-02,C004_Bell_Marcus
+C005,Elena Petrova,elena.petrova@example.com,prep-02,C005_Petrova_Elena
+C006,Samuel Okafor,samuel.okafor@example.com,prep-02,C006_Okafor_Samuel
+C007,Hannah Cole,hannah.cole@example.com,prep-01,C007_Cole_Hannah
+C008,Diego Alvarez,diego.alvarez@example.com,prep-02,C008_Alvarez_Diego

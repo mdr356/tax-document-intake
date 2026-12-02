@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (gitignored) and edit. Nothing here is secret, but the real
+# file describes your deployment, so it stays out of the repository.
+region    = "us-east-1"
+name      = "taxdoc-trial"
+closes_at = "2026-12-11T23:59:00+00:00"
+
+# The two Claude steps run on Amazon Bedrock with the cheapest current model by default.
+# Your account needs Bedrock access to it. Set to "" to turn both steps off.
+# ai_model = "anthropic.claude-haiku-5-5"
+
+# monthly_budget_usd = 20
+# budget_email       = "you@example.com"
+
+# Choose the access code yourself, or leave unset for a random one.
+# access_code = "something-long-and-unguessable"

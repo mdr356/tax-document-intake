@@ -1,0 +1,23 @@
+{
+ "AnalyzeLendingModelVersion": "1.0",
+ "Results": [
+  {
+   "Extractions": [],
+   "Page": 1,
+   "PageClassification": {
+    "PageNumber": [
+     {
+      "Confidence": 100.0,
+      "Value": "undetected"
+     }
+    ],
+    "PageType": [
+     {
+      "Confidence": 99.9999771118164,
+      "Value": "UNCLASSIFIED"
+     }
+    ]
+   }
+  }
+ ]
+}

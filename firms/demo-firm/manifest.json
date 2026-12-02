@@ -1,0 +1,289 @@
+{
+  "documents": [
+    {
+      "case": "clean",
+      "client_id": "C001",
+      "fields": {
+        "box16_state_wages": "52340.00",
+        "box17_state_tax": "1570.20",
+        "box1_wages": "52340.00",
+        "box2_federal_withheld": "5757.40",
+        "box3_ss_wages": "52340.00",
+        "box4_ss_tax": "3245.08",
+        "box5_medicare_wages": "52340.00",
+        "box6_medicare_tax": "758.93",
+        "employer_ein": "00-1234567",
+        "employer_name": "Northwind Logistics LLC",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C001_Stone_Avery/W2_2026_Northwind.pdf",
+      "sha256": "99d6b6b41b6c6c42034af6e65c9659e99822a3e9bdb024bfcf06acd72a4064d3"
+    },
+    {
+      "case": "clean",
+      "client_id": "C001",
+      "fields": {
+        "box1_interest": "318.42",
+        "payer_name": "First Harbor Bank",
+        "payer_tin": "00-5678901",
+        "tax_year": 2026
+      },
+      "form_type": "1099-INT",
+      "path": "inbox/C001_Stone_Avery/1099-INT First Harbor.pdf",
+      "sha256": "877eac757688e315c9d84d970f4aaaf9f4c976fff91bd57fb2c53b04f2215039"
+    },
+    {
+      "case": "clean",
+      "client_id": "C002",
+      "fields": {
+        "box16_state_wages": "88150.00",
+        "box17_state_tax": "2644.50",
+        "box1_wages": "88150.00",
+        "box2_federal_withheld": "9696.50",
+        "box3_ss_wages": "88150.00",
+        "box4_ss_tax": "5465.30",
+        "box5_medicare_wages": "88150.00",
+        "box6_medicare_tax": "1278.18",
+        "employer_ein": "00-2345678",
+        "employer_name": "Cedar Ridge Medical Group",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C002_Reyes_Jordan/w2 final FINAL.pdf",
+      "sha256": "2c4c774b43b3655d3f5e47a6619abfda6f56a4ad935c939c6f53207119c0a9d5"
+    },
+    {
+      "case": "noisy_scan",
+      "client_id": "C003",
+      "fields": {
+        "box16_state_wages": "121400.00",
+        "box17_state_tax": "3642.00",
+        "box1_wages": "121400.00",
+        "box2_federal_withheld": "13354.00",
+        "box3_ss_wages": "121400.00",
+        "box4_ss_tax": "7526.80",
+        "box5_medicare_wages": "121400.00",
+        "box6_medicare_tax": "1760.30",
+        "employer_ein": "00-3456789",
+        "employer_name": "Bluepeak Software Inc",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C003_Nair_Priya/scan0001.pdf",
+      "sha256": "dbd4f77c07d2d1332234d5b046c5c5aebf789fea979caf48e74ef6e1b3fee52c"
+    },
+    {
+      "case": "clean",
+      "client_id": "C003",
+      "fields": {
+        "box1_nonemployee_compensation": "7200.00",
+        "payer_name": "Larkspur Design Studio",
+        "payer_tin": "00-8901234",
+        "tax_year": 2026
+      },
+      "form_type": "1099-NEC",
+      "path": "inbox/C003_Nair_Priya/1099nec_larkspur.pdf",
+      "sha256": "cbe72054e99b1a382d838920b919b7518940fd33f74c8ab56120cabb8c8a708d"
+    },
+    {
+      "case": "wrong_year",
+      "client_id": "C004",
+      "fields": {
+        "box16_state_wages": "61020.00",
+        "box17_state_tax": "1830.60",
+        "box1_wages": "61020.00",
+        "box2_federal_withheld": "6712.20",
+        "box3_ss_wages": "61020.00",
+        "box4_ss_tax": "3783.24",
+        "box5_medicare_wages": "61020.00",
+        "box6_medicare_tax": "884.79",
+        "employer_ein": "00-1234567",
+        "employer_name": "Northwind Logistics LLC",
+        "tax_year": 2025
+      },
+      "form_type": "W-2",
+      "path": "inbox/C004_Bell_Marcus/IMG_2231.pdf",
+      "sha256": "2da6fad050083f8bae3be7ae1c9c8129d2ac58cf1fa073c8e7ebbe61fd616e92"
+    },
+    {
+      "case": "clean",
+      "client_id": "C004",
+      "fields": {
+        "box1_interest": "96.10",
+        "payer_name": "Granite Credit Union",
+        "payer_tin": "00-6789012",
+        "tax_year": 2026
+      },
+      "form_type": "1099-INT",
+      "path": "inbox/C004_Bell_Marcus/granite 1099int.pdf",
+      "sha256": "33aa09a05d18bdfa3489c29b40ed21cf3fb618818d568557f87d5d301f9cf6a0"
+    },
+    {
+      "case": "tie_out_failure",
+      "client_id": "C005",
+      "fields": {
+        "box16_state_wages": "43800.00",
+        "box17_state_tax": "1314.00",
+        "box1_wages": "43800.00",
+        "box2_federal_withheld": "4818.00",
+        "box3_ss_wages": "43800.00",
+        "box4_ss_tax": "2175.60",
+        "box5_medicare_wages": "43800.00",
+        "box6_medicare_tax": "635.10",
+        "employer_ein": "00-4567890",
+        "employer_name": "Maple Street Bakery",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C005_Petrova_Elena/W-2 Maple Street.pdf",
+      "sha256": "d55a1c4c256b99849cdd2f0205ce3c38ad1854ced150625542dcc63927f363c3"
+    },
+    {
+      "case": "clean",
+      "client_id": "C005",
+      "fields": {
+        "box1_interest": "41.07",
+        "payer_name": "First Harbor Bank",
+        "payer_tin": "00-5678901",
+        "tax_year": 2026
+      },
+      "form_type": "1099-INT",
+      "path": "inbox/C005_Petrova_Elena/FirstHarbor_1099INT_2026.pdf",
+      "sha256": "eeca22bd2c7b39a5bc894ac861d3a0f32b8b3cb65536030d4ce2973f679a1a20"
+    },
+    {
+      "case": "clean",
+      "client_id": "C006",
+      "fields": {
+        "box16_state_wages": "97500.00",
+        "box17_state_tax": "2925.00",
+        "box1_wages": "97500.00",
+        "box2_federal_withheld": "10725.00",
+        "box3_ss_wages": "97500.00",
+        "box4_ss_tax": "6045.00",
+        "box5_medicare_wages": "97500.00",
+        "box6_medicare_tax": "1413.75",
+        "employer_ein": "00-3456789",
+        "employer_name": "Bluepeak Software Inc",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C006_Okafor_Samuel/bluepeak_w2.pdf",
+      "sha256": "56d4a38a3d11c969f9a12cea85696e788d9f36f05042f7015242a4a20d11f000"
+    },
+    {
+      "case": "duplicate",
+      "client_id": "C006",
+      "fields": {
+        "box16_state_wages": "97500.00",
+        "box17_state_tax": "2925.00",
+        "box1_wages": "97500.00",
+        "box2_federal_withheld": "10725.00",
+        "box3_ss_wages": "97500.00",
+        "box4_ss_tax": "6045.00",
+        "box5_medicare_wages": "97500.00",
+        "box6_medicare_tax": "1413.75",
+        "employer_ein": "00-3456789",
+        "employer_name": "Bluepeak Software Inc",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C006_Okafor_Samuel/bluepeak_w2 (1).pdf",
+      "sha256": "56d4a38a3d11c969f9a12cea85696e788d9f36f05042f7015242a4a20d11f000"
+    },
+    {
+      "case": "clean",
+      "client_id": "C006",
+      "fields": {
+        "box1_nonemployee_compensation": "15300.00",
+        "payer_name": "Orchard Media Co",
+        "payer_tin": "00-9012345",
+        "tax_year": 2026
+      },
+      "form_type": "1099-NEC",
+      "path": "inbox/C006_Okafor_Samuel/Orchard 1099-NEC.pdf",
+      "sha256": "292f530e84d4fae57fea699bbdc8962f8ac1f563d0a50f798663e6f9b183e8f5"
+    },
+    {
+      "case": "clean",
+      "client_id": "C007",
+      "fields": {
+        "box1_nonemployee_compensation": "28750.00",
+        "payer_name": "Orchard Media Co",
+        "payer_tin": "00-9012345",
+        "tax_year": 2026
+      },
+      "form_type": "1099-NEC",
+      "path": "inbox/C007_Cole_Hannah/orchard nec.pdf",
+      "sha256": "a99921fe1a146790f283b6d9460ffeea226d14bb875d7d7107974f33ed5723f0"
+    },
+    {
+      "case": "not_a_tax_form",
+      "client_id": "C007",
+      "fields": {},
+      "form_type": "other",
+      "path": "inbox/C007_Cole_Hannah/Document_20270114.pdf",
+      "sha256": "7f8da81788f8ca010176982c0de14847cfa228163f24493f111d74301e522746"
+    },
+    {
+      "case": "unsupported_form",
+      "client_id": "C007",
+      "fields": {
+        "box1_mortgage_interest": "8412.77",
+        "lender_name": "Granite Credit Union",
+        "lender_tin": "00-6789012",
+        "tax_year": 2026
+      },
+      "form_type": "1098",
+      "path": "inbox/C007_Cole_Hannah/mortgage 1098.pdf",
+      "sha256": "d14d40fe28951c732dd772234688d4f0f77db37dbf99fea660746d8338d796b7"
+    },
+    {
+      "case": "clean_scan",
+      "client_id": "C008",
+      "fields": {
+        "box16_state_wages": "73900.00",
+        "box17_state_tax": "2217.00",
+        "box1_wages": "73900.00",
+        "box2_federal_withheld": "8129.00",
+        "box3_ss_wages": "73900.00",
+        "box4_ss_tax": "4581.80",
+        "box5_medicare_wages": "73900.00",
+        "box6_medicare_tax": "1071.55",
+        "employer_ein": "00-2345678",
+        "employer_name": "Cedar Ridge Medical Group",
+        "tax_year": 2026
+      },
+      "form_type": "W-2",
+      "path": "inbox/C008_Alvarez_Diego/scan0002.pdf",
+      "sha256": "7c2792f832b2aabf84ba2f2ac09c3efdc3307cad2e446a88ff5884cdc89758b1"
+    },
+    {
+      "case": "clean",
+      "client_id": "C008",
+      "fields": {
+        "box1a_ordinary_dividends": "1240.55",
+        "box1b_qualified_dividends": "980.20",
+        "payer_name": "Summit Brokerage Services",
+        "payer_tin": "00-7890123",
+        "tax_year": 2026
+      },
+      "form_type": "1099-DIV",
+      "path": "inbox/C008_Alvarez_Diego/Summit 1099-DIV.pdf",
+      "sha256": "5299780e1933dc7146f4af9e31199796fdc966f7d5263cedf0b5106458f3b62b"
+    }
+  ],
+  "engagement_year": 2026,
+  "note": "Synthetic ground truth for tests. Contains full fake identifiers.",
+  "recipient_tins": [
+    "000-11-0001",
+    "000-22-0002",
+    "000-33-0003",
+    "000-44-0004",
+    "000-55-0005",
+    "000-66-0006",
+    "000-77-0007",
+    "000-88-0008"
+  ]
+}

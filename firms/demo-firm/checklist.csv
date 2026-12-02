@@ -1,0 +1,18 @@
+client_id,form_type,payer_name,payer_ein,required
+C001,W-2,Northwind Logistics LLC,00-1234567,true
+C001,1099-INT,First Harbor Bank,00-5678901,true
+C002,W-2,Cedar Ridge Medical Group,00-2345678,true
+C002,1099-DIV,Summit Brokerage Services,00-7890123,true
+C002,1099-INT,First Harbor Bank,00-5678901,true
+C003,W-2,Bluepeak Software Inc,00-3456789,true
+C003,1099-NEC,Larkspur Design Studio,00-8901234,true
+C004,W-2,Northwind Logistics LLC,00-1234567,true
+C004,1099-INT,Granite Credit Union,00-6789012,true
+C005,W-2,Maple Street Bakery,00-4567890,true
+C005,1099-INT,First Harbor Bank,00-5678901,true
+C006,W-2,Bluepeak Software Inc,00-3456789,true
+C006,1099-NEC,Orchard Media Co,00-9012345,true
+C007,1099-NEC,Orchard Media Co,00-9012345,true
+C007,1098,Granite Credit Union,00-6789012,true
+C008,W-2,Cedar Ridge Medical Group,00-2345678,true
+C008,1099-DIV,Summit Brokerage Services,00-7890123,true

@@ -1,0 +1,29 @@
+firm_id = "demo-firm"
+firm_name = "Demo & Partners CPAs"
+engagement_year = 2026
+mode = "offline"                      # offline | google
+
+clients = "clients.csv"
+checklist = "checklist.csv"
+
+[storage]
+inbox = "inbox"
+
+[email]
+template = "reminder.txt"
+
+[extractor]
+provider = "recorded"                 # recorded | textract
+staging_bucket = ""                   # required when provider = "textract"
+min_field_confidence = 0.80           # Textract's 0-100 score is normalized to 0-1
+cross_check_tolerance = 1.00          # dollars
+
+[ai]
+email_wording = true                  # false = fixed template only
+triage = true                         # false = no suggestions for flagged documents
+
+[kpi]
+manual_minutes_per_client = 15
+review_minutes_per_client = 2
+review_minutes_per_flagged_doc = 3
+extractor_price_per_page = 0.00       # set from the vendor's current price list

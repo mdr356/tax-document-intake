@@ -1,0 +1,12 @@
+Subject: Documents still needed for your $year tax return
+
+Hi $client_name,
+
+Thank you for the documents you have sent so far. To finish preparing your $year return, we still need the following:
+
+$items
+
+You can upload them to your usual client folder. If any of these no longer apply to you, just reply and let us know.
+
+Thank you,
+$firm_name

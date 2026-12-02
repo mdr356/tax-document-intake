@@ -1,0 +1,88 @@
+{
+  "0950560d8be18e87aeb61fcd2501ffa2e1498c362e2f50edba677ec4e5356bd4": {
+    "fields": {
+      "box1_nonemployee_compensation": "9800.00",
+      "payer_name": "Orchard Media Co",
+      "payer_tin": "00-9012345",
+      "recipient_tin": "000-99-0009",
+      "tax_year": 2026
+    },
+    "form_type": "1099-NEC"
+  },
+  "0abcf926254182185d7b1ae53765efe1e22d92d38bdc593c145429c39675db3d": {
+    "fields": {
+      "box1a_ordinary_dividends": "905.10",
+      "box1b_qualified_dividends": "640.00",
+      "payer_name": "Summit Brokerage Services",
+      "payer_tin": "00-7890123",
+      "recipient_tin": "000-99-0009",
+      "tax_year": 2026
+    },
+    "form_type": "1099-DIV"
+  },
+  "0d6d25e44583b75d3425899a9939ec0a4b980fc58f0300c918c1276ce998750f": {
+    "fields": {
+      "box16_state_wages": "61900.00",
+      "box17_state_tax": "1857.00",
+      "box1_wages": "61900.00",
+      "box2_federal_withheld": "6809.00",
+      "box3_ss_wages": "61900.00",
+      "box4_ss_tax": "3837.80",
+      "box5_medicare_wages": "61900.00",
+      "box6_medicare_tax": "897.55",
+      "employer_ein": "00-1234567",
+      "employer_name": "Northwind Logistics LLC",
+      "recipient_tin": "000-99-0009",
+      "tax_year": 2025
+    },
+    "form_type": "W-2"
+  },
+  "1fde6b278e3cab5eb7957011ca0b0442e3eaca0b3250b8580f85c5dc0f589799": {
+    "fields": {},
+    "form_type": "other"
+  },
+  "68b7c89c644f122040cba38cef7d56683143d0333a5d0f354e958b39d3a22194": {
+    "fields": {
+      "box1_interest": "212.38",
+      "payer_name": "First Harbor Bank",
+      "payer_tin": "00-5678901",
+      "recipient_tin": "000-99-0009",
+      "tax_year": 2026
+    },
+    "form_type": "1099-INT"
+  },
+  "8055d720a32c4cc2b3e9b704ed6ba90f7017f3b7a66bb9870540fc4cd5b52869": {
+    "fields": {
+      "box16_state_wages": "64250.00",
+      "box17_state_tax": "1927.50",
+      "box1_wages": "64250.00",
+      "box2_federal_withheld": "7067.50",
+      "box3_ss_wages": "64250.00",
+      "box4_ss_tax": "3983.50",
+      "box5_medicare_wages": "64250.00",
+      "box6_medicare_tax": "931.63",
+      "employer_ein": "00-1234567",
+      "employer_name": "Northwind Logistics LLC",
+      "recipient_tin": "000-99-0009",
+      "tax_year": 2026
+    },
+    "form_type": "W-2"
+  },
+  "ec2098c48ecc3dcb3ce0ac6ae32fa4323fcc7c82f24382d5fcd31befc02c1556": {
+    "fields": {
+      "box16_state_wages": "38400.00",
+      "box17_state_tax": "1152.00",
+      "box1_wages": "38400.00",
+      "box2_federal_withheld": "4224.00",
+      "box3_ss_wages": "38400.00",
+      "box4_ss_tax": "2830.80",
+      "box5_medicare_wages": "38400.00",
+      "box6_medicare_tax": "556.80",
+      "employer_ein": "00-2345678",
+      "employer_name": "Cedar Ridge Medical Group",
+      "recipient_tin": "000-99-0009",
+      "tax_year": 2026
+    },
+    "form_type": "W-2"
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "name": "1-w2-northwind.pdf",
+    "label": "W-2 from Northwind Logistics"
+  },
+  {
+    "name": "2-1099-int-first-harbor.pdf",
+    "label": "1099-INT from First Harbor Bank"
+  },
+  {
+    "name": "3-1099-div-summit.pdf",
+    "label": "1099-DIV from Summit Brokerage"
+  },
+  {
+    "name": "4-1099-nec-orchard.pdf",
+    "label": "1099-NEC from Orchard Media"
+  },
+  {
+    "name": "5-w2-last-year.pdf",
+    "label": "Last year's W-2, uploaded by mistake"
+  },
+  {
+    "name": "6-w2-does-not-tie.pdf",
+    "label": "A W-2 whose Social Security tax does not match its wages"
+  },
+  {
+    "name": "7-property-tax-statement.pdf",
+    "label": "A county property tax statement, not a tax form"
+  }
+]

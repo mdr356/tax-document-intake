@@ -1,0 +1,8 @@
+firm_id = "trial-firm"
+firm_name = "Demo & Partners CPAs"
+engagement_year = 2026
+mode = "offline"
+
+[extractor]
+min_field_confidence = 0.80
+cross_check_tolerance = 1.00
